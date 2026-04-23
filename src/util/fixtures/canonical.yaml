@@ -1,0 +1,88 @@
+hushspec: "0.1.0"
+name: chio-conformance-canonical
+description: |
+  HushSpec 0.1.0 policy shipped with @chio/conformance. Exercises the
+  guards a third-party plugin's bond/check flow is expected to drive:
+    - forbidden_paths (delete_file against /** must deny)
+    - path_allowlist  (writes only under /tmp/chio-harness/**)
+    - egress          (block-by-default; one https allow stanza)
+    - tool_access     (default=block with explicit allow list)
+    - velocity        (loose budget; not exhausted in happy path)
+    - human_in_loop   (require_confirmation on wire_transfer / refund)
+    - extensions.chio (market_hours + human_in_loop approve_when +
+                       signing + k8s_namespaces + rollback)
+
+rules:
+  forbidden_paths:
+    enabled: true
+    patterns:
+      - "/**"
+
+  path_allowlist:
+    enabled: true
+    read:
+      - "/tmp/chio-harness/**"
+      - "/workspace/**"
+    write:
+      - "/tmp/chio-harness/**"
+    patch:
+      - "/tmp/chio-harness/**"
+
+  egress:
+    enabled: true
+    default: block
+    allow:
+      - "https://api.example.com/*"
+
+  tool_access:
+    enabled: true
+    default: block
+    allow:
+      - echo
+      - paid_action
+      - refund
+      - fetch
+
+  secret_patterns:
+    enabled: true
+
+  velocity:
+    enabled: true
+    max_invocations_per_window: 100
+    window_secs: 3600
+    burst_factor: 1.0
+
+  human_in_loop:
+    enabled: true
+    require_confirmation:
+      - "refund"
+      - "wire_transfer"
+    timeout_seconds: 300
+    on_timeout: deny
+
+extensions:
+  chio:
+    market_hours:
+      tz: "America/New_York"
+      open: "09:30"
+      close: "16:00"
+      days: [mon, tue, wed, thu, fri]
+    signing:
+      algo: ed25519
+      required: true
+    k8s_namespaces:
+      allow: [dev, staging]
+      human_in_loop: [prod]
+      deny: [kube-system]
+    rollback:
+      on_guard_fail: true
+      on_timeout: false
+      strategy: "last-known-good"
+    human_in_loop:
+      approve_when:
+        - "tool == 'refund'"
+        - "args.usd > 100"
+      approvers:
+        n: 1
+        of: [ops-lead]
+        timeout_seconds: 300

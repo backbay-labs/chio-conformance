@@ -1,0 +1,17 @@
+hushspec: "0.1.0"
+name: chio-conformance-broken-rule
+description: |
+  Deliberately malformed policy: `rules.ninja_mode` is not in the
+  HushSpec 0.1.0 closed rule set. `lintPolicy()` must flag this with a
+  specific error identifying the offending path. Used by the
+  `policy-parse` conformance test (negative assertion).
+
+rules:
+  tool_access:
+    enabled: true
+    default: block
+    allow: [echo]
+
+  ninja_mode:
+    enabled: true
+    trick_level: 9000

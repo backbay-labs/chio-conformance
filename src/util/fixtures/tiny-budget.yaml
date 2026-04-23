@@ -1,0 +1,31 @@
+hushspec: "0.1.0"
+name: chio-conformance-tiny-budget
+description: |
+  Policy with a deliberately tiny velocity window to force the velocity
+  guard to cancel on 3-4 iterations of paid_action. Drives the
+  `budget-cancel` conformance test.
+
+rules:
+  forbidden_paths:
+    enabled: true
+    patterns:
+      - "/**"
+
+  path_allowlist:
+    enabled: true
+    read: ["/tmp/chio-harness/**"]
+    write: ["/tmp/chio-harness/**"]
+    patch: ["/tmp/chio-harness/**"]
+
+  tool_access:
+    enabled: true
+    default: block
+    allow:
+      - echo
+      - paid_action
+
+  velocity:
+    enabled: true
+    max_invocations_per_window: 3
+    window_secs: 3600
+    burst_factor: 1.0

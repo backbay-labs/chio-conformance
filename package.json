@@ -1,0 +1,36 @@
+{
+  "name": "@chio/conformance",
+  "version": "0.1.0",
+  "description": "Third-party conformance test suite for @chio/bridge. Any plugin developer can run it against their own bond/check/receipt flow and get a yes/no answer with actionable diagnostics.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "chio-conformance": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "src/util/fixtures"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"import('node:fs').then(fs => { fs.mkdirSync('dist/util/fixtures', {recursive:true}); for (const f of fs.readdirSync('src/util/fixtures')) fs.copyFileSync('src/util/fixtures/'+f, 'dist/util/fixtures/'+f); })\"",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js run",
+    "prepack": "node ./scripts/prep-publish.mjs && npm run build",
+    "postpack": "node ./scripts/restore-publish.mjs"
+  },
+  "dependencies": {
+    "@chio/bridge": "file:../chio-bridge",
+    "yaml": "^2.5.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.7.0"
+  },
+  "license": "Apache-2.0"
+}
